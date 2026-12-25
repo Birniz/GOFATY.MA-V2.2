@@ -12,12 +12,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: gofaty-android-build
+  group: gofaty-v22-android
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build Storefront and AdminPanel
+    name: Build Gofaty Android Apps
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -26,39 +26,65 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Gofaty
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Install Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
-      - name: Set up Gradle 8.9
+      - name: Install Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK Platform and Build Tools
+      - name: Locate Android SDK Manager
         shell: bash
         run: |
           set -euo pipefail
 
-          yes | sdkmanager --licenses >/dev/null
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager 2>/dev/null | head -n 1)
 
-          sdkmanager \
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK command-line tools are missing."
+            exit 1
+          fi
+
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "Found SDK Manager: $SDKMANAGER"
+
+      - name: Accept Android SDK licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses \
+            >/dev/null || true
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          echo "Android SDK installation completed."
+      - name: Verify Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      - name: Verify project structure
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+
+          echo "Android SDK 35 is ready."
+
+      - name: Verify Gofaty project
         shell: bash
         run: |
           set -euo pipefail
@@ -68,9 +94,9 @@ jobs:
           test -d gofaty-android/storefront
           test -d gofaty-android/adminpanel
 
-          echo "Gofaty Android project structure verified."
+          echo "Both Gofaty applications found."
 
-      - name: Build both APKs
+      - name: Build Storefront and AdminPanel
         working-directory: gofaty-android
         shell: bash
         run: |
@@ -80,35 +106,31 @@ jobs:
             :storefront:assembleDebug \
             :adminpanel:assembleDebug
 
-      - name: Verify generated APKs
+      - name: Verify APK files
         shell: bash
         run: |
           set -euo pipefail
 
-          STORE_APK=$(find gofaty-android/storefront/build/outputs/apk/debug \
-            -name '*.apk' -print -quit)
+          test -n "$(find gofaty-android/storefront/build/outputs/apk/debug \
+            -name '*.apk' -print -quit)"
 
-          ADMIN_APK=$(find gofaty-android/adminpanel/build/outputs/apk/debug \
-            -name '*.apk' -print -quit)
+          test -n "$(find gofaty-android/adminpanel/build/outputs/apk/debug \
+            -name '*.apk' -print -quit)"
 
-          test -n "$STORE_APK"
-          test -n "$ADMIN_APK"
+          echo "Both APKs generated successfully."
 
-          echo "Storefront: $STORE_APK"
-          echo "AdminPanel: $ADMIN_APK"
-
-      - name: Upload Storefront APK
+      - name: Upload Gofaty Storefront
         uses: actions/upload-artifact@v4
         with:
-          name: Gofaty-Storefront-APK-V2.2
+          name: Gofaty-Storefront-V2.2
           path: gofaty-android/storefront/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload AdminPanel APK
+      - name: Upload Gofaty AdminPanel
         uses: actions/upload-artifact@v4
         with:
-          name: Gofaty-AdminPanel-APK-V2.2
+          name: Gofaty-AdminPanel-V2.2
           path: gofaty-android/adminpanel/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
