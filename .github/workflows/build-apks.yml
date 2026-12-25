@@ -1,47 +1,48 @@
-          echo "Android SDK installation verified."
+name: Build Gofaty V2.2 APKs
 
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gofaty-android/**'
+      - '.github/workflows/build-apks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Storefront and AdminPanel APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
-          gradle-version: '8.9'
+          distribution: temurin
+          java-version: '17'
 
-      - name: Verify Gofaty Android project
+      - name: Install Android command-line tools and SDK 35
         shell: bash
         run: |
           set -euo pipefail
-          test -f gofaty-android/settings.gradle.kts
-          test -f gofaty-android/build.gradle.kts
-          test -f gofaty-android/storefront/build.gradle.kts
-          test -f gofaty-android/adminpanel/build.gradle.kts
-          echo "Project structure verified."
-
-      - name: Build both debug APKs
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd gofaty-android
-          gradle --no-daemon --stacktrace \
-            :storefront:assembleDebug \
-            :adminpanel:assembleDebug
-          echo "--- Storefront APK output ---"
-          find storefront/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print
-          echo "--- AdminPanel APK output ---"
-          find adminpanel/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print
-          test -n "$(find storefront/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          test -n "$(find adminpanel/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
-
-      - name: Upload Gofaty Storefront APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Gofaty-Storefront-APK
-          path: gofaty-android/storefront/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload Gofaty AdminPanel APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Gofaty-AdminPanel-APK
-          path: gofaty-android/adminpanel/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+            --output android-command-line-tools.zip
+          mkdir -p android-cmdline-tools
+          unzip -q android-command-line-tools.zip -d android-cmdline-tools
+          mv android-cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
