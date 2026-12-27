@@ -16,7 +16,7 @@ android {
         buildConfigField("String", "GOFATY_API_BASE_URL", "\"https://api.gofaty.ma/\"")
     }
     buildTypes {
-        getByName("debug") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"http://192.168.0.200:8000/\"") }
+        getByName("debug") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"http://192.168.0.200:8001/\"") }
         getByName("release") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"https://api.gofaty.ma/\"") }
     }
     buildFeatures { compose = true; buildConfig = true }

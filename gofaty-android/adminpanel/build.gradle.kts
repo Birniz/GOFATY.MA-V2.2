@@ -15,6 +15,10 @@ android {
         versionName = "2.2.0"
         buildConfigField("String", "GOFATY_API_BASE_URL", "\"https://api.gofaty.ma/\"")
     }
+    buildTypes {
+        getByName("debug") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"http://192.168.0.200:8001/\"") }
+        getByName("release") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"https://api.gofaty.ma/\"") }
+    }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
