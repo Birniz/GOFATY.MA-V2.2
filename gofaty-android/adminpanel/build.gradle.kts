@@ -11,12 +11,12 @@ android {
         applicationId = "ma.gofaty.admin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 220
-        versionName = "2.2.0"
+        versionCode = 221
+        versionName = "2.2.1"
         buildConfigField("String", "GOFATY_API_BASE_URL", "\"https://api.gofaty.ma/\"")
     }
     buildTypes {
-        getByName("debug") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"http://192.168.0.200:8001/\"") }
+        getByName("debug") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"http://192.168.0.199:8001/\"") }
         getByName("release") { buildConfigField("String", "GOFATY_API_BASE_URL", "\"https://api.gofaty.ma/\"") }
     }
     buildFeatures { compose = true; buildConfig = true }
