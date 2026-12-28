@@ -98,6 +98,8 @@ jobs:
           flutter analyze
           flutter test
           flutter build ios --simulator --no-codesign
+          mkdir -p ../../artifacts
+          ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app ../../artifacts/Gofaty-Storefront-iOS-Simulator.zip
       - name: Generate AdminPanel iOS runner
         working-directory: gofaty-flutter/apps/admin
         run: |
@@ -111,3 +113,12 @@ jobs:
           flutter analyze
           flutter test
           flutter build ios --simulator --no-codesign
+          mkdir -p ../../artifacts
+          ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app ../../artifacts/Gofaty-AdminPanel-iOS-Simulator.zip
+      - name: Upload both Flutter iOS simulator apps
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gofaty-Flutter-iOS-Simulator-Apps
+          path: gofaty-flutter/artifacts/*-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7
