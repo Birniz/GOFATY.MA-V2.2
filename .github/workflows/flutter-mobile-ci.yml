@@ -37,7 +37,9 @@ jobs:
           flutter test
       - name: Generate Storefront Android runner
         working-directory: mobile/apps/storefront
-        run: flutter create --platforms=android --org ma.gofaty --project-name store .
+        run: |
+          flutter create --platforms=android --org ma.gofaty --project-name store /tmp/gofaty-store-runner
+          cp -R /tmp/gofaty-store-runner/android .
       - name: Build Storefront APK
         working-directory: mobile/apps/storefront
         run: |
@@ -47,7 +49,9 @@ jobs:
           cp build/app/outputs/flutter-apk/app-debug.apk ../../artifacts/gofaty-storefront-debug.apk
       - name: Generate AdminPanel Android runner
         working-directory: mobile/apps/admin
-        run: flutter create --platforms=android --org ma.gofaty --project-name admin .
+        run: |
+          flutter create --platforms=android --org ma.gofaty --project-name admin /tmp/gofaty-admin-runner
+          cp -R /tmp/gofaty-admin-runner/android .
       - name: Build AdminPanel APK
         working-directory: mobile/apps/admin
         run: |
@@ -74,7 +78,9 @@ jobs:
           cache: true
       - name: Generate Storefront iOS runner
         working-directory: mobile/apps/storefront
-        run: flutter create --platforms=ios --org ma.gofaty --project-name store .
+        run: |
+          flutter create --platforms=ios --org ma.gofaty --project-name store /tmp/gofaty-store-runner
+          cp -R /tmp/gofaty-store-runner/ios .
       - name: Build Storefront iOS simulator
         working-directory: mobile/apps/storefront
         run: |
@@ -82,7 +88,9 @@ jobs:
           flutter build ios --simulator --no-codesign
       - name: Generate AdminPanel iOS runner
         working-directory: mobile/apps/admin
-        run: flutter create --platforms=ios --org ma.gofaty --project-name admin .
+        run: |
+          flutter create --platforms=ios --org ma.gofaty --project-name admin /tmp/gofaty-admin-runner
+          cp -R /tmp/gofaty-admin-runner/ios .
       - name: Build AdminPanel iOS simulator
         working-directory: mobile/apps/admin
         run: |
