@@ -21,55 +21,70 @@ permissions:
 
 jobs:
   android:
-    name: Analyze, test and build Store + Admin Android
+    name: Analyze, test and build both Android apps
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mobile
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Android and iOS platform runners
-        run: flutter create --platforms=android,ios --org ma.gofaty --project-name gofaty_mobile .
-      - name: Resolve packages
-        run: flutter pub get
-      - name: Static analysis
-        run: flutter analyze
-      - name: Widget tests
-        run: flutter test
+      - name: Analyze shared package and run widget tests
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Generate Storefront Android runner
+        working-directory: mobile/apps/storefront
+        run: flutter create --platforms=android --org ma.gofaty --project-name store .
       - name: Build Storefront APK
-        run: flutter build apk --debug --target lib/main_store.dart
+        working-directory: mobile/apps/storefront
+        run: |
+          flutter pub get
+          flutter build apk --debug
+          mkdir -p ../../artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk ../../artifacts/gofaty-storefront-debug.apk
+      - name: Generate AdminPanel Android runner
+        working-directory: mobile/apps/admin
+        run: flutter create --platforms=android --org ma.gofaty --project-name admin .
       - name: Build AdminPanel APK
-        run: flutter build apk --debug --target lib/main_admin.dart
-      - name: Upload Flutter Android builds
+        working-directory: mobile/apps/admin
+        run: |
+          flutter pub get
+          flutter build apk --debug
+          mkdir -p ../../artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk ../../artifacts/gofaty-admin-debug.apk
+      - name: Upload both Flutter Android APKs
         uses: actions/upload-artifact@v4
         with:
           name: Gofaty-Flutter-Android-Debug-APKs
-          path: |
-            mobile/build/app/outputs/flutter-apk/app-debug.apk
+          path: mobile/artifacts/*.apk
           if-no-files-found: error
           retention-days: 7
 
   ios-simulator:
-    name: Build Store + Admin iOS simulator apps
+    name: Build both iOS simulator apps (unsigned)
     runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: mobile
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate iOS platform runner
-        run: flutter create --platforms=ios --org ma.gofaty --project-name gofaty_mobile .
-      - name: Resolve packages
-        run: flutter pub get
+      - name: Generate Storefront iOS runner
+        working-directory: mobile/apps/storefront
+        run: flutter create --platforms=ios --org ma.gofaty --project-name store .
       - name: Build Storefront iOS simulator
-        run: flutter build ios --simulator --no-codesign --target lib/main_store.dart
+        working-directory: mobile/apps/storefront
+        run: |
+          flutter pub get
+          flutter build ios --simulator --no-codesign
+      - name: Generate AdminPanel iOS runner
+        working-directory: mobile/apps/admin
+        run: flutter create --platforms=ios --org ma.gofaty --project-name admin .
       - name: Build AdminPanel iOS simulator
-        run: flutter build ios --simulator --no-codesign --target lib/main_admin.dart
+        working-directory: mobile/apps/admin
+        run: |
+          flutter pub get
+          flutter build ios --simulator --no-codesign
