@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:gofaty_core/gofaty_core.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const GofatyStoreApp());
 
