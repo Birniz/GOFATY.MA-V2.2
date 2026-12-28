@@ -1,0 +1,113 @@
+name: Gofaty Flutter Mobile CI
+
+on:
+  push:
+    branches:
+      - feature/flutter-mobile-foundation
+      - main
+    paths:
+      - "gofaty-flutter/**"
+      - "MOBILE_*.md"
+      - ".github/workflows/flutter-mobile-ci.yml"
+  pull_request:
+    paths:
+      - "gofaty-flutter/**"
+      - "MOBILE_*.md"
+      - ".github/workflows/flutter-mobile-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: gofaty-flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Analyze and build Storefront + AdminPanel APKs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze shared package
+        working-directory: gofaty-flutter/packages/gofaty_core
+        run: |
+          flutter pub get
+          flutter analyze
+      - name: Generate Storefront Android runner
+        working-directory: gofaty-flutter/apps/storefront
+        run: |
+          flutter create --platforms=android --org ma.gofaty --project-name store /tmp/gofaty-store-runner
+          cp -R /tmp/gofaty-store-runner/android .
+          cp /tmp/gofaty-store-runner/.metadata .
+      - name: Build Storefront APK
+        working-directory: gofaty-flutter/apps/storefront
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug
+          mkdir -p ../../artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk ../../artifacts/gofaty-storefront-debug.apk
+      - name: Generate AdminPanel Android runner
+        working-directory: gofaty-flutter/apps/admin
+        run: |
+          flutter create --platforms=android --org ma.gofaty --project-name admin /tmp/gofaty-admin-runner
+          cp -R /tmp/gofaty-admin-runner/android .
+          cp /tmp/gofaty-admin-runner/.metadata .
+      - name: Build AdminPanel APK
+        working-directory: gofaty-flutter/apps/admin
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug
+          mkdir -p ../../artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk ../../artifacts/gofaty-admin-debug.apk
+      - name: Upload both Flutter Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gofaty-Flutter-Android-Debug-APKs
+          path: gofaty-flutter/artifacts/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios-simulator:
+    name: Build Storefront + AdminPanel iOS simulators (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Storefront iOS runner
+        working-directory: gofaty-flutter/apps/storefront
+        run: |
+          flutter create --platforms=ios --org ma.gofaty --project-name store /tmp/gofaty-store-ios
+          cp -R /tmp/gofaty-store-ios/ios .
+          cp /tmp/gofaty-store-ios/.metadata .
+      - name: Build Storefront iOS simulator
+        working-directory: gofaty-flutter/apps/storefront
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build ios --simulator --no-codesign
+      - name: Generate AdminPanel iOS runner
+        working-directory: gofaty-flutter/apps/admin
+        run: |
+          flutter create --platforms=ios --org ma.gofaty --project-name admin /tmp/gofaty-admin-ios
+          cp -R /tmp/gofaty-admin-ios/ios .
+          cp /tmp/gofaty-admin-ios/.metadata .
+      - name: Build AdminPanel iOS simulator
+        working-directory: gofaty-flutter/apps/admin
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build ios --simulator --no-codesign
