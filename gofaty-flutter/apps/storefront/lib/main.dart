@@ -54,8 +54,7 @@ class _StoreHomeState extends State<StoreHome> {
   String categoryOf(Map<String, dynamic> p) =>
       '${p['category'] ?? p['category_name'] ?? ''}';
   double priceOf(Map<String, dynamic> p) =>
-      (p['price'] as num?)?.toDouble() ??
-      (p['sale_price'] as num?)?.toDouble() ?? 0;
+      num.tryParse('${p['price'] ?? p['sale_price'] ?? 0}')?.toDouble() ?? 0;
 
   String? imageOf(Map<String, dynamic> p) {
     dynamic candidate = p['image_url'] ?? p['image'] ?? p['photo'];
