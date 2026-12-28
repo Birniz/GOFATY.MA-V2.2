@@ -70,14 +70,13 @@ class _AdminHomeState extends State<AdminHome> {
           const SizedBox(height: 20),
           Text('Commandes récentes', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          if (d.orders.isEmpty) {
+          if (d.orders.isEmpty)
             const Text('Aucune commande.')
-          } else {
+          else
             ...d.orders.take(30).map((o) => Card(child: ListTile(
               title: Text('${o['order_ref'] ?? 'Commande #${o['id']}'}'),
               subtitle: Text('${o['customer_name'] ?? 'Client'} · ${o['status'] ?? ''}'),
               trailing: Text('${o['total'] ?? 0} DH')))),
-          }
         ]));
     }),
   );
