@@ -20,6 +20,10 @@ class _FakeGofatyApi extends GofatyApi {
 void main() {
   testWidgets('Storefront filters categories and opens product details',
       (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       theme: GofatyTheme.light(),
       home: StoreHome(api: _FakeGofatyApi()),
