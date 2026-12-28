@@ -12,13 +12,14 @@ class GofatyStoreApp extends StatelessWidget {
 }
 
 class StoreHome extends StatefulWidget {
-  const StoreHome({super.key});
+  const StoreHome({super.key, this.api});
+  final GofatyApi? api;
   @override
   State<StoreHome> createState() => _StoreHomeState();
 }
 
 class _StoreHomeState extends State<StoreHome> {
-  final api = GofatyApi();
+  late final GofatyApi api;
   final search = TextEditingController();
   late Future<List<Map<String, dynamic>>> products;
   late Future<List<Map<String, dynamic>>> categories;
@@ -29,6 +30,7 @@ class _StoreHomeState extends State<StoreHome> {
   @override
   void initState() {
     super.initState();
+    api = widget.api ?? GofatyApi();
     products = api.products();
     categories = api.categories();
   }
