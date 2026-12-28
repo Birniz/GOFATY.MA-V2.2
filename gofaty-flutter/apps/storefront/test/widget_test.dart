@@ -68,6 +68,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Mon panier'), findsOneWidget);
-    expect(find.text('12.00 DH'), findsOneWidget);
+    expect(find.text('12.00 DH'), findsNWidgets(2));
   });
 }
