@@ -148,15 +148,20 @@ class _StoreHomeState extends State<StoreHome> {
   );
 }
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key, required this.cart, required this.onChanged});
   final Map<String, Map<String, dynamic>> cart;
   final void Function(String id, int quantity) onChanged;
 
   @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  @override
   Widget build(BuildContext context) {
-    final items = cart.entries.toList();
-    final total = cart.values.fold(0.0, (n, item) =>
+    final items = widget.cart.entries.toList();
+    final total = widget.cart.values.fold(0.0, (n, item) =>
       n + ((item['product']['price'] as num?)?.toDouble() ?? 0) * (item['qty'] as int));
     return Scaffold(
       appBar: AppBar(title: const Text('Mon panier')),
@@ -171,10 +176,12 @@ class CartScreen extends StatelessWidget {
               title: Text('${product['name'] ?? 'Produit'}'),
               subtitle: Text('${(price * qty).toStringAsFixed(2)} DH'),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(onPressed: () => onChanged(entry.key, qty - 1),
+                IconButton(onPressed: () => setState(() =>
+                  widget.onChanged(entry.key, qty - 1)),
                   icon: const Icon(Icons.remove_circle_outline)),
                 Text('$qty'),
-                IconButton(onPressed: () => onChanged(entry.key, qty + 1),
+                IconButton(onPressed: () => setState(() =>
+                  widget.onChanged(entry.key, qty + 1)),
                   icon: const Icon(Icons.add_circle_outline)),
               ]),
             ));
