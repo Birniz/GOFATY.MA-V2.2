@@ -19,7 +19,7 @@ flutter run --dart-define=GOFATY_API_BASE_URL=http://10.0.2.2:8001/
 flutter run --dart-define=GOFATY_API_BASE_URL=http://127.0.0.1:8001/
 
 # Physical Android device -> Mac LAN address (same Wi-Fi; local test only)
-flutter run --dart-define=GOFATY_API_BASE_URL=http://192.168.0.199:8001/
+flutter run --dart-define=GOFATY_API_BASE_URL=http://<MAC_LAN_IP>:8001/
 ```
 Replace the LAN address if the Mac address changes. Local HTTP is for development only; production must use HTTPS.
 
