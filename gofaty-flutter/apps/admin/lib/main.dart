@@ -50,9 +50,11 @@ class _AdminHomeState extends State<AdminHome> {
       if (s.connectionState == ConnectionState.waiting) {
         return const Center(child: CircularProgressIndicator());
       }
-      if (s.hasError) return const Center(child: Padding(
-        padding: EdgeInsets.all(24), child: Text(
-          'Accès opérations indisponible. Authentification administrateur requise.')));
+      if (s.hasError) {
+        return const Center(child: Padding(
+          padding: EdgeInsets.all(24), child: Text(
+            'Accès opérations indisponible. Authentification administrateur requise.')));
+      }
       final d = s.data!;
       return RefreshIndicator(onRefresh: refresh, child: ListView(
         padding: const EdgeInsets.all(18), children: [
