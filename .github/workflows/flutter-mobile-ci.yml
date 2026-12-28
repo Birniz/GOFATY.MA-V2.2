@@ -60,6 +60,7 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
+          flutter test
           flutter build apk --debug
           mkdir -p ../../artifacts
           cp build/app/outputs/flutter-apk/app-debug.apk ../../artifacts/gofaty-admin-debug.apk
@@ -91,6 +92,7 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
+          flutter test
           flutter build ios --simulator --no-codesign
       - name: Generate AdminPanel iOS runner
         working-directory: gofaty-flutter/apps/admin
