@@ -14,9 +14,15 @@ class GofatyApi {
   GofatyApi({HttpClient? client}) : _client = client ?? HttpClient();
   final HttpClient _client;
   static const baseUrl = String.fromEnvironment(
-    'GOFATY_API_BASE_URL', defaultValue: 'https://api.gofaty.ma/');
+    'GOFATY_API_BASE_URL', defaultValue: '');
 
-  Uri _uri(String path) => Uri.parse(baseUrl).resolve(path);
+  Uri _uri(String path) {
+    if (baseUrl.isEmpty) {
+      throw const GofatyApiException(
+        'Adresse API non configurée. Définissez GOFATY_API_BASE_URL pour votre environnement.');
+    }
+    return Uri.parse(baseUrl).resolve(path);
+  }
 
   Future<dynamic> get(String path) async {
     try {
