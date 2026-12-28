@@ -16,6 +16,10 @@ on:
       - ".github/workflows/flutter-mobile-ci.yml"
   workflow_dispatch:
 
+concurrency:
+  group: gofaty-flutter-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
