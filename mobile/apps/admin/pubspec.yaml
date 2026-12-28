@@ -1,0 +1,20 @@
+name: gofaty_admin
+description: Gofaty staff AdminPanel for Android and iOS.
+publish_to: "none"
+version: 2.3.0+230
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  gofaty_mobile:
+    path: ../..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
