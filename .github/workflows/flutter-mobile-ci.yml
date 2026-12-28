@@ -1,0 +1,75 @@
+name: Gofaty Flutter Mobile CI
+
+on:
+  push:
+    branches:
+      - feature/flutter-mobile-foundation
+      - main
+    paths:
+      - "mobile/**"
+      - "MOBILE_*.md"
+      - ".github/workflows/flutter-mobile-ci.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "MOBILE_*.md"
+      - ".github/workflows/flutter-mobile-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Analyze, test and build Store + Admin Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate Android and iOS platform runners
+        run: flutter create --platforms=android,ios --org ma.gofaty --project-name gofaty_mobile .
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Static analysis
+        run: flutter analyze
+      - name: Widget tests
+        run: flutter test
+      - name: Build Storefront APK
+        run: flutter build apk --debug --target lib/main_store.dart
+      - name: Build AdminPanel APK
+        run: flutter build apk --debug --target lib/main_admin.dart
+      - name: Upload Flutter Android builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gofaty-Flutter-Android-Debug-APKs
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios-simulator:
+    name: Build Store + Admin iOS simulator apps
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate iOS platform runner
+        run: flutter create --platforms=ios --org ma.gofaty --project-name gofaty_mobile .
+      - name: Resolve packages
+        run: flutter pub get
+      - name: Build Storefront iOS simulator
+        run: flutter build ios --simulator --no-codesign --target lib/main_store.dart
+      - name: Build AdminPanel iOS simulator
+        run: flutter build ios --simulator --no-codesign --target lib/main_admin.dart
