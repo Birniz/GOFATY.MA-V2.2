@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gofaty_core/gofaty_core.dart';
 
 void main() => runApp(const GofatyStoreApp());
