@@ -56,14 +56,25 @@ class _StoreHomeState extends State<StoreHome> {
       (p['sale_price'] as num?)?.toDouble() ?? 0;
 
   String? imageOf(Map<String, dynamic> p) {
-    final value = p['image_url'] ?? p['image'];
-    if (value is String && value.startsWith('http')) return value;
-    final gallery = p['images'];
-    if (gallery is List && gallery.isNotEmpty &&
-        gallery.first is String && (gallery.first as String).startsWith('http')) {
-      return gallery.first as String;
+    dynamic candidate = p['image_url'] ?? p['image'] ?? p['photo'];
+    if (candidate is Map) {
+      candidate = candidate['url'] ?? candidate['src'] ?? candidate['path'];
     }
-    return null;
+    if ((candidate == null || candidate.toString().trim().isEmpty) &&
+        p['images'] is List && (p['images'] as List).isNotEmpty) {
+      candidate = (p['images'] as List).first;
+      if (candidate is Map) {
+        candidate = candidate['url'] ?? candidate['src'] ?? candidate['path'];
+      }
+    }
+    if (candidate is! String || candidate.trim().isEmpty) return null;
+    final value = candidate.trim();
+    final parsed = Uri.tryParse(value);
+    if (parsed != null && (parsed.scheme == 'http' || parsed.scheme == 'https')) {
+      return value;
+    }
+    if (GofatyApi.baseUrl.isEmpty) return null;
+    return Uri.parse(GofatyApi.baseUrl).resolve(value).toString();
   }
 
   void add(Map<String, dynamic> p) {
