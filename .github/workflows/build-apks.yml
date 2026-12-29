@@ -1,12 +1,11 @@
-
-name: GOFATY V2.2 - Clean APK Build
+name: GOFATY V2.2 - Storefront Debug APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'gofaty-android/**'
+      - 'gofaty-android/storefront/**'
       - '.github/workflows/build-apks.yml'
 
 permissions:
@@ -14,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Storefront and AdminPanel APKs
+    name: Build Storefront APK only
     runs-on: ubuntu-latest
 
     env:
@@ -49,57 +48,38 @@ jobs:
           set -e
           SDKMANAGER="${{ steps.sdk.outputs.sdkmanager }}"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Verify project structure
+      - name: Verify Storefront project
         run: |
           set -e
           test -f gofaty-android/settings.gradle.kts
           test -f gofaty-android/storefront/build.gradle.kts
-          test -f gofaty-android/adminpanel/build.gradle.kts
-          echo "Both Android modules found."
+          echo "Storefront module found."
 
-      - name: Clean previous builds
-        run: |
-          gradle --no-daemon -p gofaty-android clean
+      - name: Clean previous build
+        run: gradle --no-daemon -p gofaty-android clean
 
-      - name: Build Storefront and AdminPanel
-        run: |
-          set -e
-          gradle --no-daemon -p gofaty-android \
-            :storefront:assembleDebug \
-            :adminpanel:assembleDebug
+      - name: Build Storefront
+        run: gradle --no-daemon -p gofaty-android :storefront:assembleDebug
 
-      - name: Verify generated APKs
+      - name: Verify generated APK
         shell: bash
         run: |
           set -e
           STORE="$(find gofaty-android/storefront/build/outputs/apk/debug -name '*.apk' -type f | head -n 1)"
-          ADMIN="$(find gofaty-android/adminpanel/build/outputs/apk/debug -name '*.apk' -type f | head -n 1)"
           test -n "$STORE" || { echo "Storefront APK missing"; exit 1; }
-          test -n "$ADMIN" || { echo "AdminPanel APK missing"; exit 1; }
-          ls -lh "$STORE" "$ADMIN"
+          ls -lh "$STORE"
 
       - name: Upload Storefront APK
         uses: actions/upload-artifact@v4
         with:
           name: Gofaty-Storefront-APK
           path: gofaty-android/storefront/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload AdminPanel APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Gofaty-AdminPanel-APK
-          path: gofaty-android/adminpanel/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
